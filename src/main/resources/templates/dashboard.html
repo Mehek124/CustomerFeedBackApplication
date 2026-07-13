@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Dashboard</title>
+    <style>
+        body { font-family: Arial; background: lightgray; display: flex; justify-content: center; margin-top: 40px; }
+        .box { background: white; padding: 30px; border: 1px solid gray; width: 600px; }
+        textarea { width: 100%; margin-bottom: 12px; padding: 6px; }
+        button { padding: 8px; background: gray; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Welcome, <span th:text="${username}"></span></h2>
+        <a href="/logout">Logout</a>
+        <hr>
+
+        <h3>Submit New Feedback</h3>
+        <form action="/feedback/add" method="post">
+            <textarea name="content" rows="4" required placeholder="Write your feedback here..."></textarea><br>
+            <button type="submit">Submit</button>
+        </form>
+
+        <hr>
+        <h3>Your Feedback</h3>
+        <div th:if="${feedbackList.empty}">
+            <p>No feedback submitted yet.</p>
+        </div>
+        
+        <ul>
+            <li th:each="fb : ${feedbackList}">
+                <p><strong>Created:</strong> <span th:text="${fb.createdAt}"></span></p>
+                <p th:text="${fb.content}"></p>
+                
+                <form action="/feedback/edit" method="post" style="margin-top: 10px;">
+                    <input type="hidden" name="id" th:value="${fb.id}" />
+                    <textarea name="content" required th:text="${fb.content}"></textarea><br>
+                    <button type="submit">Update</button>
+                </form>
+                <hr>
+            </li>
+        </ul>
+    </div>
+</body>
+</html>

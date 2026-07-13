@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f0f0f0; padding: 30px; }
+
+        h1 { font-size: 22px; margin-bottom: 4px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .topbar a { color: #c00; text-decoration: none; font-size: 14px; }
+        .topbar a:hover { text-decoration: underline; }
+
+        .card { background: white; border: 1px solid #ccc; padding: 20px; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background: #ddd; padding: 10px 8px; text-align: left; border: 1px solid #ccc; }
+        td { padding: 10px 8px; border: 1px solid #ccc; vertical-align: top; }
+        tr:nth-child(even) { background: #f9f9f9; }
+
+        .content-text { white-space: pre-wrap; word-break: break-word; max-width: 350px; }
+
+        .edit-form { display: none; margin-top: 8px; }
+        .edit-form textarea {
+            width: 100%; padding: 4px; font-size: 13px;
+            border: 1px solid #999; resize: vertical; min-height: 70px;
+        }
+        .edit-form button { margin-top: 5px; padding: 4px 10px; background: white; color: black; border: 1px solid #999; cursor: pointer; font-size: 13px; }
+
+        .btn { padding: 4px 10px; background: white; color: black; border: 1px solid #999; cursor: pointer; font-size: 13px; }
+        .btn-cancel { margin-left: 4px; }
+
+        .no-data { text-align: center; padding: 20px; color: #666; }
+
+        .summary { font-size: 13px; color: #555; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="topbar">
+        <h1>Admin Dashboard &mdash; All Feedback</h1>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="card">
+        <p class="summary" th:text="'Total feedback entries: ' + ${feedbackList.size()}"></p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:50px;">ID</th>
+                    <th style="width:120px;">User</th>
+                    <th>Feedback Content</th>
+                    <th style="width:150px;">Submitted At</th>
+                    <th style="width:140px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${feedbackList.empty}">
+                    <td colspan="5" class="no-data">No feedback available.</td>
+                </tr>
+                <tr th:each="fb : ${feedbackList}">
+                    <td th:text="${fb.id}"></td>
+                    <td th:text="${fb.username}"></td>
+                    <td>
+                        <!-- View text -->
+                        <div class="content-text" th:id="'text-' + ${fb.id}" th:text="${fb.content}"></div>
+
+                        <!-- Edit form (hidden by default) -->
+                        <div class="edit-form" th:id="'form-' + ${fb.id}">
+                            <form action="/admin/feedback/edit" method="post">
+                                <input type="hidden" name="id" th:value="${fb.id}" />
+                                <textarea name="content" required th:text="${fb.content}"></textarea>
+                                <br>
+                                <button type="submit">Save</button>
+                                <button type="button" class="btn btn-cancel"
+                                        th:onclick="'toggleEdit(' + ${fb.id} + ')'">Cancel</button>
+                            </form>
+                        </div>
+                    </td>
+                    <td th:text="${#temporals.format(fb.createdAt, 'dd-MM-yyyy HH:mm')}"></td>
+                    <td>
+                        <button class="btn btn-edit"
+                                th:id="'editbtn-' + ${fb.id}"
+                                th:onclick="'toggleEdit(' + ${fb.id} + ')'">Edit</button>
+                        &nbsp;
+                        <form action="/admin/feedback/delete" method="post" style="display:inline;"
+                              th:onsubmit="'return confirm(\'Delete this feedback?\');'">
+                            <input type="hidden" name="id" th:value="${fb.id}" />
+                            <button type="submit" class="btn btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function toggleEdit(id) {
+            var formDiv = document.getElementById('form-' + id);
+            var textDiv = document.getElementById('text-' + id);
+            var editBtn = document.getElementById('editbtn-' + id);
+
+            if (formDiv.style.display === 'block') {
+                formDiv.style.display = 'none';
+                textDiv.style.display = 'block';
+                editBtn.textContent = 'Edit';
+            } else {
+                formDiv.style.display = 'block';
+                textDiv.style.display = 'none';
+                editBtn.textContent = 'Cancel';
+            }
+        }
+    </script>
+
+</body>
+</html>

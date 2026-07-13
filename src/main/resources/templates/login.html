@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Login</title>
+    <style>
+        body { font-family: Arial; background: lightgray; display: flex; justify-content: center; margin-top: 100px; }
+        .box { background: white; padding: 30px; border: 1px solid gray; width: 300px; }
+        input { display: block; width: 100%; margin-bottom: 12px; padding: 6px; }
+        button { width: 100%; padding: 8px; background: gray; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Login</h2>
+        
+        <p th:if="${error}" style="color:red;" th:text="${error}"></p>
+        <p th:if="${success}" style="color:green;" th:text="${success}"></p>
+        
+        <form action="/login" method="post">
+            <label>Username:</label>
+            <input type="text" name="username" required>
+            
+            <label>Password:</label>
+            <input type="password" name="password" required>
+            
+            <button type="submit">Log In</button>
+        </form>
+        
+        <br>
+        <a href="/register">Don't have an account? Sign Up</a>
+    </div>
+</body>
+</html>
